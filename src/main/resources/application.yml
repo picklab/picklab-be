@@ -55,6 +55,7 @@ springdoc:
   default-produces-media-type: application/json;charset=UTF-8
   swagger-ui:
     path: /swagger
+    urls-primary-name: 일반 API
     disable-swagger-default-url: true
     display-request-duration: true
     operations-sorter: alpha

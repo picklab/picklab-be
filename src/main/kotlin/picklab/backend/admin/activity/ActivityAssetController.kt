@@ -1,5 +1,7 @@
 package picklab.backend.admin.activity
 
+import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank
@@ -15,11 +17,13 @@ import picklab.backend.admin.auth.AdminPrincipal
 import picklab.backend.common.model.ResponseWrapper
 import picklab.backend.common.model.SuccessCode
 
+@Tag(name = "공고")
 @RestController
 @RequestMapping("/v1/admin/activities/uploads")
 class ActivityAssetController(
     private val files: ActivityAssetService,
 ) {
+    @Operation(summary = "공고 첨부파일 미리보기 URL 발급")
     @PostMapping("/preview")
     fun preview(
         @Valid @RequestBody request: ActivityAssetCompletion,
@@ -29,12 +33,14 @@ class ActivityAssetController(
             .cacheControl(CacheControl.noStore())
             .body(ResponseWrapper.success(SuccessCode.GET_PRESIGNED_URL, files.preview(request.objectKey)))
 
+    @Operation(summary = "공고 첨부파일 업로드 URL 발급")
     @PostMapping
     fun prepare(
         @AuthenticationPrincipal admin: AdminPrincipal,
         @Valid @RequestBody request: ActivityAssetUploadRequest,
     ): ResponseWrapper<ActivityAssetUpload> = ResponseWrapper.success(SuccessCode.GET_PRESIGNED_URL, files.prepare(admin.id, request))
 
+    @Operation(summary = "공고 첨부파일 업로드 완료")
     @PostMapping("/complete")
     fun complete(
         @AuthenticationPrincipal admin: AdminPrincipal,

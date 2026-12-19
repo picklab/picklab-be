@@ -1,5 +1,7 @@
 package picklab.backend.admin.activity
 
+import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotNull
 import org.springframework.web.bind.annotation.DeleteMapping
@@ -13,16 +15,19 @@ import org.springframework.web.bind.annotation.RestController
 import picklab.backend.common.model.ResponseWrapper
 import picklab.backend.common.model.SuccessCode
 
+@Tag(name = "공고")
 @RestController
 @RequestMapping("/v1/admin/activities")
 class AdminActivityCommandController(
     private val activityService: AdminActivityCommandService,
 ) {
+    @Operation(summary = "공고 등록")
     @PostMapping
     fun create(
         @Valid @RequestBody form: AdminActivityForm,
     ): ResponseWrapper<Long> = ResponseWrapper.success(SuccessCode.CREATE_ACTIVITY, activityService.create(form))
 
+    @Operation(summary = "공고 수정")
     @PutMapping("/{id}")
     fun update(
         @PathVariable id: Long,
@@ -32,6 +37,7 @@ class AdminActivityCommandController(
         return ResponseWrapper.success(SuccessCode.ADMIN_ACTIVITY_UPDATED)
     }
 
+    @Operation(summary = "공고 노출 상태 변경")
     @PatchMapping("/{id}/visibility")
     fun visibility(
         @PathVariable id: Long,
@@ -41,6 +47,7 @@ class AdminActivityCommandController(
         return ResponseWrapper.success(SuccessCode.ADMIN_ACTIVITY_UPDATED)
     }
 
+    @Operation(summary = "공고 삭제")
     @DeleteMapping("/{id}")
     fun delete(
         @PathVariable id: Long,

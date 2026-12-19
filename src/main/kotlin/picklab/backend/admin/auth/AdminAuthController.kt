@@ -1,5 +1,8 @@
 package picklab.backend.admin.auth
 
+import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.security.SecurityRequirements
+import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
@@ -13,10 +16,13 @@ import picklab.backend.common.model.ErrorCode
 import picklab.backend.common.model.ResponseWrapper
 import picklab.backend.common.model.SuccessCode
 
+@Tag(name = "인증")
 @RestController
 class AdminAuthController(
     private val adminAuthenticationService: AdminAuthenticationService,
 ) {
+    @Operation(summary = "관리자 로그인")
+    @SecurityRequirements
     @PostMapping("/v1/admin/auth/login")
     fun login(
         @Valid @RequestBody request: AdminLoginRequest,

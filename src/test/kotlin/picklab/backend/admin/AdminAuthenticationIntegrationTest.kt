@@ -1,5 +1,6 @@
 package picklab.backend.admin
 
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -70,6 +71,51 @@ class AdminAuthenticationIntegrationTest : IntegrationTest() {
     @BeforeEach
     fun setUp() {
         cleanUp.all()
+    }
+
+    @Test
+    fun `Swagger에서 관리자 문서를 선택하면 인증과 공고와 리뷰 섹션을 표시한다`() {
+        val config =
+            mockMvc
+                .get("/v3/api-docs/swagger-config")
+                .andExpect { status { isOk() } }
+                .andReturn()
+                .response
+        val swaggerConfig = mapper.readTree(config.contentAsByteArray)
+        assertThat(swaggerConfig.path("urls").associate { it.path("name").asText() to it.path("url").asText() })
+            .containsExactlyInAnyOrderEntriesOf(mapOf("일반 API" to "/v3/api-docs/general", "관리자" to "/v3/api-docs/admin"))
+        assertThat(swaggerConfig.path("urls.primaryName").asText()).isEqualTo("일반 API")
+
+        val response =
+            mockMvc
+                .get("/v3/api-docs/admin")
+                .andExpect { status { isOk() } }
+                .andReturn()
+                .response
+        val paths = mapper.readTree(response.contentAsByteArray).path("paths")
+        assertThat(paths.properties().map { it.key }).isNotEmpty().allMatch { it.startsWith("/v1/admin/") }
+        val operations = paths.flatMap { it.toList() }
+        assertThat(operations.map { it.path("tags").map { tag -> tag.asText() }.single() }).containsOnly("인증", "공고", "리뷰")
+        assertThat(operations.map { it.path("summary").asText() }).allMatch { it.isNotBlank() }
+
+        val login = paths.path("/v1/admin/auth/login").path("post")
+        assertThat(login.path("security").isArray && login.path("security").isEmpty).isTrue()
+    }
+
+    @Test
+    fun `일반 Swagger 문서는 기존 API를 표시하고 관리자 경로는 제외한다`() {
+        val response =
+            mockMvc
+                .get("/v3/api-docs/general")
+                .andExpect {
+                    status { isOk() }
+                    jsonPath("$.paths['/v1/activities'].get") { exists() }
+                    jsonPath("$.paths['/v1/activities'].post") { exists() }
+                }.andReturn()
+                .response
+
+        val paths = mapper.readTree(response.contentAsByteArray).path("paths")
+        assertThat(paths.properties().map { it.key }).noneMatch { it.startsWith("/v1/admin/") }
     }
 
     @Test
