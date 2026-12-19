@@ -45,6 +45,7 @@ class ActivityQueryRepositoryImpl(
                         .eq(QJobCategory.jobCategory.id),
                 ).where(
                     QActivity.activity.deletedAt.isNull
+                        .and(QActivity.activity.visible.isTrue)
                         .and(QJobCategory.jobCategory.id.`in`(jobIds))
                         .and(
                             QActivity.activity.recruitmentEndType
@@ -81,7 +82,7 @@ class ActivityQueryRepositoryImpl(
                 .on(
                     QActivityJobCategory.activityJobCategory.jobCategory.id
                         .eq(QJobCategory.jobCategory.id),
-                ).where(QActivity.activity.id.`in`(activityIds))
+                ).where(QActivity.activity.id.`in`(activityIds), QActivity.activity.visible.isTrue)
                 .orderBy(
                     QActivity.activity.viewCount
                         .add(
@@ -124,6 +125,7 @@ class ActivityQueryRepositoryImpl(
                         .eq(QJobCategory.jobCategory.id),
                 ).where(
                     QActivity.activity.deletedAt.isNull
+                        .and(QActivity.activity.visible.isTrue)
                         .and(QJobCategory.jobCategory.id.`in`(jobIds))
                         .and(
                             QActivity.activity.recruitmentEndType
@@ -140,6 +142,7 @@ class ActivityQueryRepositoryImpl(
             BooleanBuilder().apply {
                 and(QActivity.activity.status.eq(RecruitmentStatus.OPEN))
                 and(QActivity.activity.deletedAt.isNull)
+                and(QActivity.activity.visible.isTrue)
                 and(
                     QActivity.activity.recruitmentEndType
                         .ne(RecruitmentEndType.FIXED)
@@ -183,7 +186,7 @@ class ActivityQueryRepositoryImpl(
                 .on(
                     QActivityJobCategory.activityJobCategory.jobCategory.id
                         .eq(QJobCategory.jobCategory.id),
-                ).where(QActivity.activity.id.`in`(popularActivityIds))
+                ).where(QActivity.activity.id.`in`(popularActivityIds), QActivity.activity.visible.isTrue)
                 .transform(
                     GroupBy.groupBy(QActivity.activity.id).list(
                         QActivityItem(
@@ -226,6 +229,7 @@ class ActivityQueryRepositoryImpl(
                         .eq(memberId),
                 )
                 and(QActivity.activity.deletedAt.isNull)
+                and(QActivity.activity.visible.isTrue)
 
                 queryData.activityTypes?.let { activityTypes ->
                     and(QActivity.activity.activityType.`in`(activityTypes.map { it.discriminator }))
@@ -336,6 +340,7 @@ class ActivityQueryRepositoryImpl(
                     QMemberActivityViewHistory.memberActivityViewHistory.member.id
                         .eq(memberId),
                     QActivity.activity.deletedAt.isNull,
+                    QActivity.activity.visible.isTrue,
                 ).groupBy(QActivity.activity.id)
                 .orderBy(
                     QMemberActivityViewHistory.memberActivityViewHistory.createdAt
@@ -365,7 +370,7 @@ class ActivityQueryRepositoryImpl(
                 .on(
                     QActivityJobCategory.activityJobCategory.jobCategory.id
                         .eq(QJobCategory.jobCategory.id),
-                ).where(QActivity.activity.id.`in`(sortedActivityIds))
+                ).where(QActivity.activity.id.`in`(sortedActivityIds), QActivity.activity.visible.isTrue)
                 .transform(
                     GroupBy.groupBy(QActivity.activity.id).`as`(
                         QActivityItem(
@@ -398,6 +403,7 @@ class ActivityQueryRepositoryImpl(
                     QMemberActivityViewHistory.memberActivityViewHistory.member.id
                         .eq(memberId),
                     QActivity.activity.deletedAt.isNull,
+                    QActivity.activity.visible.isTrue,
                 ).fetchOne() ?: 0L
 
         return PageImpl(sortedItems, pageable, count)

@@ -9,6 +9,8 @@ import picklab.backend.activity.domain.repository.ActivityUploadFileRepository
 class ActivityUploadFileService(
     private val activityUploadFileRepository: ActivityUploadFileRepository,
 ) {
+    fun findByActivityId(activityId: Long): List<ActivityUploadFile> = activityUploadFileRepository.findByActivityIdOrderById(activityId)
+
     @Transactional
     fun saveAll(entities: List<ActivityUploadFile>) {
         activityUploadFileRepository.saveAll(entities)

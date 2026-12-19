@@ -91,7 +91,7 @@ class ReviewUseCase(
         size: Int,
     ): Page<ActivityReviewWithHelpful> {
         memberId?.let { memberService.findActiveMember(it) }
-        val activity = activityService.mustFindById(activityId)
+        val activity = activityService.mustFindVisibleById(activityId)
         val pageable =
             PageRequest.of(
                 page - 1,
@@ -152,7 +152,7 @@ class ReviewUseCase(
                 command.objectKey,
                 review.objectKey,
                 member.id,
-                review.activity.id,
+                review.referencedActivityId(),
             )
         val resubmitsContent =
             review.rejectionReason == ReviewRejectionReason.INAPPROPRIATE_CONTENT &&

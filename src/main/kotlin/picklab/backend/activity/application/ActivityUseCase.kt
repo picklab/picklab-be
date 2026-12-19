@@ -5,9 +5,6 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
-import picklab.backend.activity.application.mapper.toEntities
-import picklab.backend.activity.application.mapper.toEntity
-import picklab.backend.activity.application.mapper.toUploadFileEntities
 import picklab.backend.activity.application.mapper.withBookmark
 import picklab.backend.activity.application.model.ActivityCreateCommand
 import picklab.backend.activity.application.model.ActivityItemWithBookmark
@@ -20,10 +17,6 @@ import picklab.backend.activity.domain.service.ActivityJobCategoryService
 import picklab.backend.activity.domain.service.ActivityService
 import picklab.backend.activity.domain.service.ActivityUploadFileService
 import picklab.backend.activity.entrypoint.response.GetActivityDetailResponse
-import picklab.backend.activitygroup.domain.service.ActivityGroupService
-import picklab.backend.common.model.BusinessException
-import picklab.backend.common.model.ErrorCode
-import picklab.backend.job.domain.service.JobService
 import picklab.backend.member.domain.MemberService
 import picklab.backend.member.domain.service.MemberActivityViewHistoryService
 
@@ -33,34 +26,15 @@ class ActivityUseCase(
     private val activityService: ActivityService,
     private val activityQueryService: ActivityQueryService,
     private val activityBookmarkService: ActivityBookmarkService,
-    private val activityGroupService: ActivityGroupService,
+    private val activityRegistrationService: ActivityRegistrationService,
     private val activityJobCategoryService: ActivityJobCategoryService,
     private val activityUploadFileService: ActivityUploadFileService,
     private val viewCountLimiterPort: ViewCountLimiterPort,
     private val memberActivityViewHistoryService: MemberActivityViewHistoryService,
-    private val jobService: JobService,
 ) {
     @Transactional
     fun createActivity(command: ActivityCreateCommand) {
-        command.jobCategories.forEach { jobCategory ->
-            if (jobCategory.jobDetail != null && jobCategory.jobDetail.group != jobCategory.jobGroup) {
-                throw BusinessException(ErrorCode.JOB_CATEGORY_MISMATCH_INPUT)
-            }
-        }
-
-        val activityGroup = activityGroupService.mustFindById(command.activityGroupId)
-        val activity =
-            activityService.save(
-                command.toEntity(activityGroup),
-            )
-        val jobCategories =
-            command.jobCategories.map { jobCategory ->
-                jobService.getJobCategoryByGroupAndDetail(jobCategory.jobGroup, jobCategory.jobDetail)
-                    ?: throw BusinessException(ErrorCode.JOB_CATEGORY_NOT_FOUND)
-            }
-
-        activityJobCategoryService.saveAll(jobCategories.toEntities(activity))
-        activityUploadFileService.saveAll(command.toUploadFileEntities(activity))
+        activityRegistrationService.register(command)
     }
 
     /**
@@ -94,11 +68,12 @@ class ActivityUseCase(
     /**
      * 활동 ID에 해당하는 활동의 상세 데이터를 가져옵니다.
      */
+    @Transactional(readOnly = true)
     fun getActivityDetail(
         activityId: Long,
         memberId: Long?,
     ): GetActivityDetailResponse {
-        val activity = activityService.mustFindById(activityId)
+        val activity = activityService.mustFindVisibleById(activityId)
 
         val bookmarkCount = activityBookmarkService.countByActivityId(activityId)
         val isBookmarked =
@@ -108,6 +83,13 @@ class ActivityUseCase(
             activity = activity,
             bookmarkCount = bookmarkCount,
             isBookmarked = isBookmarked,
+            requiredFiles = activityUploadFileService.findByActivityId(activityId),
+            jobTags =
+                activityJobCategoryService
+                    .findByActivityId(activityId)
+                    .map {
+                        it.jobCategory.jobDetail?.name ?: it.jobCategory.jobGroup.name
+                    }.distinct(),
         )
     }
 
@@ -121,7 +103,7 @@ class ActivityUseCase(
         request: HttpServletRequest,
         memberId: Long?,
     ) {
-        val activity = activityService.mustFindById(activityId)
+        val activity = activityService.mustFindVisibleById(activityId)
 
         val ip = request.remoteAddr
         val userAgent = request.getHeader("User-Agent")

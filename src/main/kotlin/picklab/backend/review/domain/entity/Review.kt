@@ -13,6 +13,7 @@ import org.hibernate.annotations.Comment
 import org.hibernate.annotations.SQLDelete
 import org.hibernate.annotations.SQLRestriction
 import picklab.backend.activity.domain.entity.Activity
+import picklab.backend.activity.domain.entity.RecordedActivity
 import picklab.backend.common.model.SoftDeleteEntity
 import picklab.backend.job.domain.entity.JobCategory
 import picklab.backend.member.domain.entity.Member
@@ -68,6 +69,13 @@ class Review(
     @JoinColumn(name = "job_category_id", nullable = false)
     var jobCategory: JobCategory,
 ) : SoftDeleteEntity() {
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "activity_id", insertable = false, updatable = false)
+    var recordedActivity: RecordedActivity? = null
+        protected set
+
+    fun referencedActivityId(): Long = recordedActivity?.id ?: activity.id
+
     @Version
     @Column(nullable = false)
     var revision: Long = 0

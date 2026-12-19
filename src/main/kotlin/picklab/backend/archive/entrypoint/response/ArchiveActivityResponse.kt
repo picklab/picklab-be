@@ -1,6 +1,7 @@
 package picklab.backend.archive.entrypoint.response
 
 import io.swagger.v3.oas.annotations.media.Schema
+import picklab.backend.activity.application.mapper.toActivityAssetUrl
 import picklab.backend.archive.domain.entity.Archive
 import picklab.backend.archive.domain.enums.WriteStatus
 import picklab.backend.participation.domain.entity.ActivityParticipation
@@ -33,13 +34,13 @@ data class ArchiveActivityResponse(
             participation: ActivityParticipation,
             archive: Archive?,
         ): ArchiveActivityResponse {
-            val activity = participation.activity
+            val activity = participation.recordedActivity
             return ArchiveActivityResponse(
                 archiveId = archive?.id,
                 activityParticipationId = participation.id,
                 activityId = activity.id,
-                activityThumbnailUrl = activity.activityThumbnailUrl,
-                activityType = activity.activityType ?: "",
+                activityThumbnailUrl = activity.publicThumbnailUrl().toActivityAssetUrl(),
+                activityType = activity.activityType,
                 title = activity.title,
                 organizer = activity.organizer,
                 startDate = archive?.userStartDate ?: activity.startDate,
@@ -52,11 +53,14 @@ data class ArchiveActivityResponse(
             ArchiveActivityResponse(
                 archiveId = archive.id,
                 activityParticipationId = archive.participation.id,
-                activityId = archive.participation.activity.id,
-                activityThumbnailUrl = archive.participation.activity.activityThumbnailUrl,
-                activityType = archive.participation.activity.activityType ?: "",
-                title = archive.participation.activity.title,
-                organizer = archive.participation.activity.organizer,
+                activityId = archive.participation.recordedActivity.id,
+                activityThumbnailUrl =
+                    archive.participation.recordedActivity
+                        .publicThumbnailUrl()
+                        .toActivityAssetUrl(),
+                activityType = archive.participation.recordedActivity.activityType,
+                title = archive.participation.recordedActivity.title,
+                organizer = archive.participation.recordedActivity.organizer,
                 startDate = archive.userStartDate,
                 endDate = archive.userEndDate,
                 writeStatus = archive.writeStatus,

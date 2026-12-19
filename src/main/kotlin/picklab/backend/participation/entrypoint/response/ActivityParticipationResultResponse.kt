@@ -1,6 +1,7 @@
 package picklab.backend.participation.entrypoint.response
 
 import io.swagger.v3.oas.annotations.media.Schema
+import picklab.backend.activity.application.mapper.toActivityAssetUrl
 import picklab.backend.participation.domain.entity.ActivityParticipation
 import picklab.backend.participation.domain.enums.ApplicationStatus
 import picklab.backend.participation.domain.enums.ProgressStatus
@@ -39,21 +40,21 @@ data class ActivityParticipationResultResponse(
 ) {
     companion object {
         fun from(participation: ActivityParticipation): ActivityParticipationResultResponse {
-            val activity = participation.activity
+            val activity = participation.recordedActivity
             return ActivityParticipationResultResponse(
                 participationId = participation.id,
                 activityId = activity.id,
                 title = activity.title,
                 organizer = activity.organizer,
                 activityType = activity.activityType,
-                thumbnailUrl = activity.activityThumbnailUrl,
+                thumbnailUrl = activity.publicThumbnailUrl().toActivityAssetUrl(),
                 recruitmentStartDate = activity.recruitmentStartDate,
                 recruitmentEndDate = activity.recruitmentEndDate,
                 activityStartDate = activity.startDate,
                 activityEndDate = activity.endDate,
                 applicationStatus = participation.applicationStatus,
                 progressStatus = participation.progressStatus,
-                canWriteReview = participation.canWriteReview(),
+                canWriteReview = activity.deletedAt == null && participation.canWriteReview(),
                 appliedAt = participation.createdAt,
             )
         }

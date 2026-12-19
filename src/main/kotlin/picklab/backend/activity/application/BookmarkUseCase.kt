@@ -24,7 +24,7 @@ class BookmarkUseCase(
         activityId: Long,
     ) {
         val member = memberService.findActiveMember(memberId)
-        val activity = activityService.mustFindById(activityId)
+        val activity = activityService.mustFindVisibleById(activityId)
 
         activityBookmarkService.createActivityBookmark(member, activity)
     }

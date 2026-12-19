@@ -6,8 +6,10 @@ import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.delete
 import org.springframework.test.web.servlet.get
+import org.springframework.test.web.servlet.patch
 import org.springframework.test.web.servlet.post
 import picklab.backend.activity.domain.entity.Activity
 import picklab.backend.activity.domain.entity.ExternalActivity
@@ -19,6 +21,7 @@ import picklab.backend.activity.domain.enums.RecruitmentStatus
 import picklab.backend.activity.domain.repository.ActivityRepository
 import picklab.backend.activitygroup.domain.entity.ActivityGroup
 import picklab.backend.activitygroup.domain.repository.ActivityGroupRepository
+import picklab.backend.admin.review.application.command.AdminReviewDecision
 import picklab.backend.common.model.BusinessException
 import picklab.backend.common.model.ErrorCode
 import picklab.backend.common.model.SuccessCode
@@ -39,6 +42,7 @@ import picklab.backend.review.application.model.ReviewUpdateCommand
 import picklab.backend.review.domain.entity.Review
 import picklab.backend.review.domain.entity.ReviewHelpful
 import picklab.backend.review.domain.enums.ReviewApprovalStatus
+import picklab.backend.review.domain.enums.ReviewRejectionReason
 import picklab.backend.review.domain.repository.ReviewHelpfulRepository
 import picklab.backend.review.domain.repository.ReviewRepository
 import picklab.backend.template.IntegrationTest
@@ -305,5 +309,44 @@ class ReviewHelpfulIntegrationTest : IntegrationTest() {
             status { isOk() }
             jsonPath("$.data.total_elements") { value(0) }
         }
+    }
+
+    @Test
+    @org.springframework.security.test.context.support.WithMockUser(roles = ["ADMIN"])
+    fun `관리자가 조회한 이후 리뷰가 수정되면 이전 심사 요청을 거부한다`() {
+        review.reviewApprovalStatus = ReviewApprovalStatus.PENDING
+        review.objectKey = "review/${member.id}/${activity.id}/abcd1234_20261002_120000.jpg"
+        review = reviewRepository.save(review)
+        val oldRevision = review.revision
+
+        mockMvc.get("/v1/admin/reviews/${review.id}").andExpect {
+            status { isOk() }
+            jsonPath("$.data.revision") { value(oldRevision) }
+        }
+
+        review.summary = "심사 중 수정한 리뷰"
+        review = reviewRepository.save(review)
+        val decision =
+            AdminReviewDecision(
+                status = ReviewApprovalStatus.REJECTED,
+                revision = oldRevision,
+                reason = ReviewRejectionReason.INAPPROPRIATE_CONTENT,
+            )
+        val decisionUrl = "/v1/admin/reviews/${review.id}/decision"
+        mockMvc
+            .patch(decisionUrl) {
+                contentType = MediaType.APPLICATION_JSON
+                content = mapper.writeValueAsString(decision)
+            }.andExpect { status { isConflict() } }
+        mockMvc
+            .patch(decisionUrl) {
+                contentType = MediaType.APPLICATION_JSON
+                content = mapper.writeValueAsString(decision.copy(revision = review.revision))
+            }.andExpect { status { isOk() } }
+
+        val decided = reviewRepository.findById(review.id).orElseThrow()
+        assertThat(decided.summary).isEqualTo("심사 중 수정한 리뷰")
+        assertThat(decided.reviewApprovalStatus).isEqualTo(ReviewApprovalStatus.REJECTED)
+        assertThat(decided.rejectionReason).isEqualTo(ReviewRejectionReason.INAPPROPRIATE_CONTENT)
     }
 }

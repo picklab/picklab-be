@@ -6,15 +6,19 @@ import picklab.backend.common.model.BusinessException
 import picklab.backend.common.model.ErrorCode
 import picklab.backend.common.util.logger
 import picklab.backend.file.application.FileStoragePort
+import picklab.backend.file.application.StoredFileContent
+import picklab.backend.file.application.StoredFileDownload
 import software.amazon.awssdk.core.exception.SdkClientException
 import software.amazon.awssdk.services.s3.S3Client
 import software.amazon.awssdk.services.s3.model.CopyObjectRequest
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest
+import software.amazon.awssdk.services.s3.model.GetObjectRequest
 import software.amazon.awssdk.services.s3.model.HeadObjectRequest
 import software.amazon.awssdk.services.s3.model.ListObjectsV2Request
 import software.amazon.awssdk.services.s3.model.PutObjectRequest
 import software.amazon.awssdk.services.s3.model.S3Exception
 import software.amazon.awssdk.services.s3.presigner.S3Presigner
+import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest
 import software.amazon.awssdk.services.s3.presigner.model.PutObjectPresignRequest
 import java.time.Duration
 
@@ -56,6 +60,49 @@ class OciObjectStorageAdapter(
     }
 
     override fun verifyTempFileExists(key: String) {
+        headObject(key)
+    }
+
+    override fun getDownload(key: String): StoredFileDownload {
+        val metadata = headObject(key)
+        val request =
+            GetObjectRequest
+                .builder()
+                .bucket(bucketName)
+                .key(key)
+                .build()
+        val presignRequest =
+            GetObjectPresignRequest
+                .builder()
+                .signatureDuration(Duration.ofMinutes(10))
+                .getObjectRequest(request)
+                .build()
+        return StoredFileDownload(
+            url = presigner.presignGetObject(presignRequest).url().toString(),
+            contentType = metadata.contentType(),
+            size = metadata.contentLength(),
+        )
+    }
+
+    override fun openFile(key: String): StoredFileContent =
+        try {
+            val stream =
+                s3client.getObject(
+                    GetObjectRequest
+                        .builder()
+                        .bucket(bucketName)
+                        .key(key)
+                        .build(),
+                )
+            StoredFileContent(stream, stream.response().contentType(), stream.response().contentLength())
+        } catch (e: S3Exception) {
+            if (e.statusCode() == 404) throw BusinessException(ErrorCode.FILE_NOT_FOUND)
+            throw BusinessException(ErrorCode.INTERNAL_SERVER_ERROR)
+        } catch (_: SdkClientException) {
+            throw BusinessException(ErrorCode.INTERNAL_SERVER_ERROR)
+        }
+
+    private fun headObject(key: String) =
         try {
             val headObjectRequest =
                 HeadObjectRequest
@@ -73,7 +120,6 @@ class OciObjectStorageAdapter(
         } catch (e: SdkClientException) {
             throw BusinessException(ErrorCode.INTERNAL_SERVER_ERROR)
         }
-    }
 
     override fun moveTempFileToPermanent(key: String): String = "$endPoint/$bucketName/${moveTempFileToPermanentKey(key)}"
 

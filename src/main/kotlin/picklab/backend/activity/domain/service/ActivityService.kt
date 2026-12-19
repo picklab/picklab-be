@@ -31,6 +31,11 @@ class ActivityService(
             .findById(activityId)
             .orElseThrow { throw BusinessException(ErrorCode.NOT_FOUND_ACTIVITY) }
 
+    fun mustFindVisibleById(activityId: Long): Activity =
+        mustFindById(activityId).also {
+            if (!it.visible) throw BusinessException(ErrorCode.NOT_FOUND_ACTIVITY)
+        }
+
     /**
      * 조건과 일치하는 활동 리스트를 페이징으로 가져옵니다
      */

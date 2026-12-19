@@ -39,6 +39,7 @@ class SecurityConfig(
             "/v1/auth/login/*",
             "/v1/activities",
             "/v1/activities/popular",
+            "/v1/activity-files/**",
             "/v1/search",
             "/v1/search/activities",
             "/v1/search/autocomplete",

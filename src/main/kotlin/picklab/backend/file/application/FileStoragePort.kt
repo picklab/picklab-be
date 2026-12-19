@@ -1,5 +1,7 @@
 package picklab.backend.file.application
 
+import java.io.InputStream
+
 interface FileStoragePort {
     /**
      * 파일 업로드를 위한 presigned URL을 생성합니다.
@@ -14,6 +16,10 @@ interface FileStoragePort {
      * 요청으로 들어온 임시저장키가 유효한지 검증합니다.
      */
     fun verifyTempFileExists(key: String)
+
+    fun getDownload(key: String): StoredFileDownload
+
+    fun openFile(key: String): StoredFileContent
 
     /**
      * 임시저장된 파일을 영구저장소로 이동합니다.
@@ -47,3 +53,15 @@ interface FileStoragePort {
         availableKeys: List<String>,
     ): List<String>
 }
+
+data class StoredFileDownload(
+    val url: String,
+    val contentType: String?,
+    val size: Long,
+)
+
+data class StoredFileContent(
+    val stream: InputStream,
+    val contentType: String?,
+    val size: Long,
+)

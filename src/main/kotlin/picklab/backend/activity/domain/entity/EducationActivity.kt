@@ -26,7 +26,7 @@ class EducationActivity(
     @Column(name = "location", length = 50)
     @Enumerated(EnumType.STRING)
     @Comment("모임지역")
-    var location: LocationType,
+    var location: LocationType?,
     recruitmentStartDate: LocalDate,
     recruitmentEndDate: LocalDate?,
     recruitmentEndType: RecruitmentEndType = RecruitmentEndType.FIXED,
@@ -51,7 +51,7 @@ class EducationActivity(
     @Enumerated(EnumType.STRING)
     @Comment("교육 형식(온라인, 오프라인, 모두)")
     var format: EducationFormatType,
-    activityGroup: ActivityGroup,
+    activityGroup: ActivityGroup?,
 ) : Activity(
         title = title,
         organizer = organizer,

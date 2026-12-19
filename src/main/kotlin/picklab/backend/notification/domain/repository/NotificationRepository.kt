@@ -17,6 +17,17 @@ interface NotificationRepository : JpaRepository<Notification, Long> {
     /**
      * 특정 사용자의 알림 목록을 조회합니다
      */
+    @Query(
+        """
+        SELECT n FROM Notification n
+        WHERE n.member.id = :memberId
+        AND (n.link NOT LIKE '/activities/%' OR EXISTS (
+            SELECT a.id FROM Activity a
+            WHERE a.visible = true AND n.link = CONCAT('/activities/', CAST(a.id AS String))
+        ))
+        ORDER BY n.createdAt DESC
+        """,
+    )
     fun findByMemberIdOrderByCreatedAtDesc(
         memberId: Long,
         pageable: Pageable,
@@ -42,6 +53,17 @@ interface NotificationRepository : JpaRepository<Notification, Long> {
     /**
      * 특정 사용자의 최근 n일 내 알림을 조회합니다
      */
+    @Query(
+        """
+        SELECT n FROM Notification n
+        WHERE n.member.id = :memberId AND n.createdAt > :createdAt
+        AND (n.link NOT LIKE '/activities/%' OR EXISTS (
+            SELECT a.id FROM Activity a
+            WHERE a.visible = true AND n.link = CONCAT('/activities/', CAST(a.id AS String))
+        ))
+        ORDER BY n.createdAt DESC
+        """,
+    )
     fun findByMemberIdAndCreatedAtAfterOrderByCreatedAtDesc(
         memberId: Long,
         createdAt: LocalDateTime,

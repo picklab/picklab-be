@@ -39,7 +39,7 @@ class ExternalActivity(
     activityThumbnailUrl: String?,
     description: String?,
     benefit: String,
-    activityGroup: ActivityGroup,
+    activityGroup: ActivityGroup?,
     @Column(name = "activity_field")
     @Enumerated(EnumType.STRING)
     @Comment("활동 분야")
