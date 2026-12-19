@@ -1,8 +1,10 @@
 package picklab.backend.activity.domain.entity
 
+import jakarta.persistence.CollectionTable
 import jakarta.persistence.Column
 import jakarta.persistence.DiscriminatorColumn
 import jakarta.persistence.DiscriminatorType
+import jakarta.persistence.ElementCollection
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
@@ -15,6 +17,8 @@ import jakarta.persistence.Table
 import org.hibernate.annotations.Comment
 import org.hibernate.annotations.SQLDelete
 import org.hibernate.annotations.SQLRestriction
+import picklab.backend.activity.domain.enums.DomainType
+import picklab.backend.activity.domain.enums.LocationType
 import picklab.backend.activity.domain.enums.OrganizerType
 import picklab.backend.activity.domain.enums.ParticipantType
 import picklab.backend.activity.domain.enums.RecruitmentEndType
@@ -92,9 +96,46 @@ abstract class Activity(
     @Comment("활동 혜택")
     var benefit: String = "",
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "group_id", nullable = false)
-    val activityGroup: ActivityGroup,
+    @JoinColumn(name = "group_id")
+    var activityGroup: ActivityGroup?,
 ) : SoftDeleteEntity() {
+    @Column(nullable = false)
+    var visible: Boolean = true
+
+    @ElementCollection
+    @CollectionTable(name = "activity_additional_audience", joinColumns = [JoinColumn(name = "activity_id")])
+    @Column(name = "audience", nullable = false, length = 50)
+    @Enumerated(EnumType.STRING)
+    var additionalAudiences: MutableSet<ParticipantType> = mutableSetOf()
+
+    @ElementCollection
+    @CollectionTable(name = "activity_additional_location", joinColumns = [JoinColumn(name = "activity_id")])
+    @Column(name = "location", nullable = false, length = 50)
+    @Enumerated(EnumType.STRING)
+    var additionalLocations: MutableSet<LocationType> = mutableSetOf()
+
+    @ElementCollection
+    @CollectionTable(name = "activity_additional_domain", joinColumns = [JoinColumn(name = "activity_id")])
+    @Column(name = "domain", nullable = false, length = 50)
+    @Enumerated(EnumType.STRING)
+    var additionalDomains: MutableSet<DomainType> = mutableSetOf()
+
+    fun audiences(): List<ParticipantType> = (listOf(targetAudience) + additionalAudiences.sorted()).distinct()
+
+    fun locations(): List<LocationType> {
+        val primary =
+            when (this) {
+                is EducationActivity -> location
+                is ExternalActivity -> location
+                is SeminarActivity -> location
+                else -> null
+            }
+        return (listOfNotNull(primary) + additionalLocations.sorted()).distinct()
+    }
+
+    fun domains(): List<DomainType> =
+        if (this is CompetitionActivity) (listOf(domain) + additionalDomains.sorted()).distinct() else emptyList()
+
     init {
         require(recruitmentEndType != RecruitmentEndType.FIXED || recruitmentEndDate != null) {
             "날짜 지정 유형은 모집 종료일이 필수입니다."

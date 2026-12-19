@@ -10,10 +10,12 @@ object ReviewApprovalDecider {
         originalObjectKey: String?,
         newObjectKey: String?,
         originalStatus: ReviewApprovalStatus,
+        resubmitRejectedContent: Boolean = false,
     ): ReviewApprovalStatus =
         when {
             newObjectKey.isNullOrBlank() -> ReviewApprovalStatus.REJECTED
             newObjectKey != originalObjectKey -> ReviewApprovalStatus.PENDING
+            originalStatus == ReviewApprovalStatus.REJECTED && resubmitRejectedContent -> ReviewApprovalStatus.PENDING
             else -> originalStatus
         }
 }

@@ -83,7 +83,7 @@ class ActivityParticipationService(
         if (activityType == null) {
             participationRepository.findAllByMemberIdAndProgressStatus(memberId, ProgressStatus.COMPLETED, sort)
         } else {
-            participationRepository.findAllByMemberIdAndProgressStatusAndActivityActivityType(
+            participationRepository.findAllByMemberIdAndProgressStatusAndRecordedActivityActivityType(
                 memberId,
                 ProgressStatus.COMPLETED,
                 activityType.discriminator,

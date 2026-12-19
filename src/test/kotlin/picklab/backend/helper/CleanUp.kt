@@ -23,7 +23,7 @@ class CleanUp(
                     .filter { entity -> entity.javaType.getAnnotation(Entity::class.java) != null }
                     .filter { entity -> entity.javaType.getAnnotation(DiscriminatorValue::class.java) == null }
                     .mapNotNull { entity -> entity.javaType.getAnnotation(Table::class.java).name }
-                    .toSet()
+                    .toSet() + setOf("activity_additional_audience", "activity_additional_location", "activity_additional_domain")
 
             tables
                 .forEach { table ->

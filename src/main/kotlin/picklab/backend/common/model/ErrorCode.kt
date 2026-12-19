@@ -44,6 +44,7 @@ enum class ErrorCode(
      * 활동 도메인 관련
      */
     NOT_FOUND_ACTIVITY(HttpStatus.BAD_REQUEST, "활동 정보를 찾을 수 없습니다."),
+    ADMIN_ACTIVITY_NOT_FOUND(HttpStatus.NOT_FOUND, "공고를 찾을 수 없습니다."),
     NOT_FOUND_ACTIVITY_GROUP(HttpStatus.NOT_FOUND, "활동 그룹 정보를 찾을 수 없습니다."),
 
     /**
@@ -76,6 +77,7 @@ enum class ErrorCode(
      * 리뷰 도메인 관련
      */
     REVIEW_NOT_FOUND(HttpStatus.NOT_FOUND, "리뷰 정보를 찾을 수 없습니다."),
+    REVIEW_ALREADY_CHANGED(HttpStatus.CONFLICT, "리뷰가 변경되었습니다. 상세 내용을 다시 확인해 주세요."),
     CANNOT_WRITE_REVIEW(HttpStatus.BAD_REQUEST, "해당 활동에 대해 리뷰를 작성할 수 없는 상태입니다."),
     CANNOT_READ_REVIEW(HttpStatus.FORBIDDEN, "해당 리뷰를 읽을 권한이 없습니다."),
     CANNOT_UPDATE_REVIEW(HttpStatus.FORBIDDEN, "해당 리뷰를 수정할 권한이 없습니다."),

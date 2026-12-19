@@ -46,7 +46,7 @@ class ArchiveUseCase(
             fileManagementService.verifyAndMoveTempFilesToPermanent(
                 fileUrls = request.fileUrls,
                 memberId = member.id,
-                activityId = participation.activity.id,
+                activityId = participation.recordedActivity.id,
                 category = "archive",
             )
 
@@ -73,7 +73,7 @@ class ArchiveUseCase(
             fileManagementService.processUpdatedFileUrls(
                 fileUrls = request.fileUrls,
                 memberId = member.id,
-                activityId = archive.participation.activity.id,
+                activityId = archive.participation.recordedActivity.id,
                 category = "archive",
             )
 

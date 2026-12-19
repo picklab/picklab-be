@@ -2,6 +2,7 @@ package picklab.backend.review.infrastructure.query
 
 import com.querydsl.core.BooleanBuilder
 import com.querydsl.core.types.OrderSpecifier
+import com.querydsl.core.types.dsl.StringPath
 import com.querydsl.jpa.impl.JPAQueryFactory
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageImpl
@@ -9,6 +10,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Repository
 import picklab.backend.activity.domain.entity.QActivity.Companion.activity
+import picklab.backend.activity.domain.entity.QRecordedActivity.Companion.recordedActivity
 import picklab.backend.job.domain.entity.QJobCategory.Companion.jobCategory
 import picklab.backend.member.domain.entity.QMember.Companion.member
 import picklab.backend.participation.domain.entity.QActivityParticipation.Companion.activityParticipation
@@ -34,19 +36,19 @@ class ReviewOverviewQueryRepositoryImpl(
                 .select(
                     QMyReviewListItem(
                         review.id,
-                        activity.title,
-                        activity.organizer,
-                        activity.organizerType.stringValue(),
-                        activity.activityType,
+                        recordedActivity.title,
+                        recordedActivity.organizer,
+                        recordedActivity.organizerType.stringValue(),
+                        recordedActivity.activityType,
                         review.createdAt,
                         review.reviewApprovalStatus,
                     ),
                 ).from(review)
-                .join(review.activity, activity)
+                .join(review.recordedActivity, recordedActivity)
                 .where(review.member.id.eq(memberId))
                 .orderBy(
                     * pageable.sort
-                        .map { toOrderSpecifier(it) }
+                        .map { toOrderSpecifier(it, recordedActivity.title) }
                         .toList()
                         .toTypedArray(),
                 ).offset(pageable.offset)
@@ -144,10 +146,13 @@ class ReviewOverviewQueryRepositoryImpl(
     /**
      * Spring Pageable의 Sort.Order → QueryDSL OrderSpecifier 로 변환
      */
-    private fun toOrderSpecifier(sort: Sort.Order): OrderSpecifier<*> =
+    private fun toOrderSpecifier(
+        sort: Sort.Order,
+        title: StringPath = activity.title,
+    ): OrderSpecifier<*> =
         when (sort.property) {
             "createdAt" -> if (sort.isAscending) review.createdAt.asc() else review.createdAt.desc()
-            "title" -> if (sort.isAscending) activity.title.asc() else activity.title.desc()
+            "title" -> if (sort.isAscending) title.asc() else title.desc()
             else -> review.id.desc()
         }
 }

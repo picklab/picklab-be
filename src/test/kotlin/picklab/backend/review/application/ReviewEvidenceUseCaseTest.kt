@@ -112,7 +112,7 @@ class ReviewEvidenceUseCaseTest {
     @Test
     fun `내용을 수정해도 기존 활동과 APPROVED를 유지한다`() {
         val review = existingReview()
-        every { reviewService.mustFindById(99) } returns review
+        every { reviewService.mustFindForUpdate(99) } returns review
 
         useCase.updateReview(updateCommand(permanentKey))
 
@@ -128,7 +128,7 @@ class ReviewEvidenceUseCaseTest {
     @Test
     fun `인증 자료 교체는 새 영구 키로 연결하고 PENDING으로 돌아간다`() {
         val review = existingReview("review/1/10/ffff1234_20261001_120000.jpg")
-        every { reviewService.mustFindById(99) } returns review
+        every { reviewService.mustFindForUpdate(99) } returns review
         stubUpload()
 
         useCase.updateReview(updateCommand(tempKey))
@@ -140,7 +140,7 @@ class ReviewEvidenceUseCaseTest {
     @Test
     fun `수정 인증 자료 검증 실패 시 기존 내용과 승인 상태를 변경하지 않는다`() {
         val review = existingReview()
-        every { reviewService.mustFindById(99) } returns review
+        every { reviewService.mustFindForUpdate(99) } returns review
         every { storage.verifyTempFileExists(tempKey) } throws BusinessException(ErrorCode.FILE_NOT_FOUND)
 
         assertFailsWith<BusinessException> { useCase.updateReview(updateCommand(tempKey)) }
@@ -153,7 +153,7 @@ class ReviewEvidenceUseCaseTest {
     @Test
     fun `인증 자료 연결을 제거하면 REJECTED로 변경한다`() {
         val review = existingReview()
-        every { reviewService.mustFindById(99) } returns review
+        every { reviewService.mustFindForUpdate(99) } returns review
 
         useCase.updateReview(updateCommand(null))
 
@@ -164,7 +164,7 @@ class ReviewEvidenceUseCaseTest {
     @Test
     fun `다른 활동의 임시 키를 보내면 활동과 기존 리뷰를 변경하지 않는다`() {
         val review = existingReview()
-        every { reviewService.mustFindById(99) } returns review
+        every { reviewService.mustFindForUpdate(99) } returns review
         val anotherActivityKey = "temp/review/1/20/abcd1234_20261002_120000.jpg"
 
         val error = assertFailsWith<BusinessException> { useCase.updateReview(updateCommand(anotherActivityKey)) }

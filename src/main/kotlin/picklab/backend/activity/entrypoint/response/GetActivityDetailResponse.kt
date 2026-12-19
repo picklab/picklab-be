@@ -1,8 +1,9 @@
 package picklab.backend.activity.entrypoint.response
 
 import io.swagger.v3.oas.annotations.media.Schema
+import picklab.backend.activity.application.mapper.toActivityAssetUrl
 import picklab.backend.activity.domain.entity.Activity
-import picklab.backend.activity.domain.entity.CompetitionActivity
+import picklab.backend.activity.domain.entity.ActivityUploadFile
 import picklab.backend.activity.domain.entity.EducationActivity
 import picklab.backend.activity.domain.entity.ExternalActivity
 import picklab.backend.activity.domain.entity.SeminarActivity
@@ -10,7 +11,6 @@ import picklab.backend.activity.domain.enums.ActivityType
 import picklab.backend.activity.domain.enums.RecruitmentEndType
 import java.time.LocalDate
 
-// TODO 파일 업로드, Review 관련 내용 추가 필요함
 data class GetActivityDetailResponse(
     @field:Schema(description = "활동 ID")
     val id: Long,
@@ -54,12 +54,16 @@ data class GetActivityDetailResponse(
     val benefits: String,
     @field:Schema(description = "필요 서류들")
     val requiredFiles: Map<String, RequiredFile>?,
+    @field:Schema(description = "참여 대상 전체")
+    val targets: List<String> = listOf(target),
 ) {
     companion object {
         fun from(
             activity: Activity,
             bookmarkCount: Long,
             isBookmarked: Boolean,
+            requiredFiles: List<ActivityUploadFile> = emptyList(),
+            jobTags: List<String> = emptyList(),
         ) = GetActivityDetailResponse(
             id = activity.id,
             title = activity.title,
@@ -95,29 +99,23 @@ data class GetActivityDetailResponse(
                         ActivityType.COMPETITION.name
                     }
                 },
-            domains =
-                when (activity) {
-                    is CompetitionActivity -> listOf(activity.domain.name)
-                    else -> emptyList()
-                },
-            regions =
-                when (activity) {
-                    is ExternalActivity -> activity.location.label.split("/")
-                    is EducationActivity -> activity.location.label.split("/")
-                    is SeminarActivity -> activity.location.label.split("/")
-                    else -> emptyList()
-                },
-            jobTags = null,
+            domains = activity.domains().map { it.name },
+            regions = activity.locations().flatMap { it.label.split("/") }.distinct(),
+            jobTags = jobTags.takeIf { it.isNotEmpty() },
             views = activity.viewCount,
             bookmarks = bookmarkCount,
             homepageUrl = activity.activityHomepageUrl,
             applicationUrl = activity.activityApplicationUrl,
-            thumbnail = activity.activityThumbnailUrl,
+            thumbnail = activity.activityThumbnailUrl.toActivityAssetUrl(),
             applyStatus = activity.status.name,
             isBookmarked = isBookmarked,
             description = activity.description,
             benefits = activity.benefit,
-            requiredFiles = null,
+            requiredFiles =
+                requiredFiles.takeIf { it.isNotEmpty() }?.associate {
+                    it.id.toString() to RequiredFile(it.name, requireNotNull(it.url.toActivityAssetUrl()))
+                },
+            targets = activity.audiences().map { it.name },
         )
     }
 }

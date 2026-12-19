@@ -32,7 +32,7 @@ class ActivityParticipationUseCase(
         activityId: Long,
     ) {
         val member = memberService.findActiveMember(memberId)
-        val activity = activityService.mustFindById(activityId)
+        val activity = activityService.mustFindVisibleById(activityId)
 
         participationService.createAppliedParticipation(member, activity)
     }

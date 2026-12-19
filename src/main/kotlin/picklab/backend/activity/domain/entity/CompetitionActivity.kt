@@ -34,7 +34,7 @@ class CompetitionActivity(
     activityThumbnailUrl: String?,
     description: String?,
     benefit: String,
-    activityGroup: ActivityGroup,
+    activityGroup: ActivityGroup?,
     @Column(name = "domain")
     @Enumerated(EnumType.STRING)
     @Comment("도메인")
@@ -61,4 +61,7 @@ class CompetitionActivity(
         description = description,
         benefit = benefit,
         activityGroup = activityGroup,
-    )
+    ) {
+    @Column
+    var firstPrize: Long? = null
+}

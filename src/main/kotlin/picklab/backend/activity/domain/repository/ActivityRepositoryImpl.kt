@@ -38,6 +38,7 @@ class ActivityRepositoryImpl(
             BooleanBuilder().apply {
                 and(QActivity.activity.activityType.eq(queryData.category.name))
                 and(QActivity.activity.deletedAt.isNull)
+                and(QActivity.activity.visible.isTrue)
                 and(
                     Expressions
                         .enumPath(RecruitmentEndType::class.java, "recruitmentEndType")
@@ -46,12 +47,27 @@ class ActivityRepositoryImpl(
                 )
                 andIfNotNullOrEmpty(queryData.jobTag) { QJobCategory.jobCategory.jobDetail.`in`(queryData.jobTag) }
                 andIfNotNullOrEmpty(queryData.organizerType) { QActivity.activity.organizerType.`in`(queryData.organizerType) }
-                andIfNotNullOrEmpty(queryData.target) { QActivity.activity.targetAudience.`in`(queryData.target) }
+                andIfNotNullOrEmpty(queryData.target) {
+                    QActivity.activity.targetAudience
+                        .`in`(queryData.target)
+                        .or(
+                            QActivity.activity.additionalAudiences
+                                .any()
+                                .`in`(queryData.target),
+                        )
+                }
                 andIfNotNullOrEmpty(queryData.field) {
                     Expressions.enumPath(ActivityFieldType::class.javaObjectType, "activityField").`in`(queryData.field)
                 }
                 andIfNotNullOrEmpty(queryData.location) {
-                    Expressions.enumPath(LocationType::class.javaObjectType, "location").`in`(queryData.location)
+                    Expressions
+                        .enumPath(LocationType::class.javaObjectType, "location")
+                        .`in`(queryData.location)
+                        .or(
+                            QActivity.activity.additionalLocations
+                                .any()
+                                .`in`(queryData.location),
+                        )
                 }
                 andIfNotNullOrEmpty(queryData.format) {
                     Expressions.enumPath(EducationFormatType::class.javaObjectType, "format").`in`(queryData.format)
@@ -60,7 +76,14 @@ class ActivityRepositoryImpl(
                     Expressions.enumPath(EducationCostType::class.javaObjectType, "costType").`in`(queryData.costType)
                 }
                 andIfNotNullOrEmpty(queryData.domain) {
-                    Expressions.enumPath(DomainType::class.javaObjectType, "domain").`in`(queryData.domain)
+                    Expressions
+                        .enumPath(DomainType::class.javaObjectType, "domain")
+                        .`in`(queryData.domain)
+                        .or(
+                            QActivity.activity.additionalDomains
+                                .any()
+                                .`in`(queryData.domain),
+                        )
                 }
 
                 if (queryData.award != null) {
@@ -168,6 +191,7 @@ class ActivityRepositoryImpl(
             .from(QActivity.activity)
             .where(
                 QActivity.activity.deletedAt.isNull
+                    .and(QActivity.activity.visible.isTrue)
                     .and(QActivity.activity.title.startsWith(keyword)),
             ).orderBy(QActivity.activity.title.asc())
             .limit(limit.toLong())
@@ -184,6 +208,7 @@ class ActivityRepositoryImpl(
         val condition =
             BooleanBuilder().apply {
                 and(QActivity.activity.deletedAt.isNull)
+                and(QActivity.activity.visible.isTrue)
                 and(
                     QActivity.activity.title
                         .containsIgnoreCase(keyword)
@@ -280,7 +305,7 @@ class ActivityRepositoryImpl(
                 .on(
                     QActivityJobCategory.activityJobCategory.jobCategory.id
                         .eq(QJobCategory.jobCategory.id),
-                ).where(QActivity.activity.id.`in`(activityIds))
+                ).where(QActivity.activity.id.`in`(activityIds), QActivity.activity.visible.isTrue)
                 .transform(
                     GroupBy.groupBy(QActivity.activity.id).`as`(
                         QActivityItem(
@@ -323,6 +348,7 @@ class ActivityRepositoryImpl(
         val condition =
             BooleanBuilder().apply {
                 and(QActivity.activity.deletedAt.isNull)
+                and(QActivity.activity.visible.isTrue)
                 and(
                     QActivity.activity.title
                         .containsIgnoreCase(keyword)

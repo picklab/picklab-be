@@ -17,15 +17,22 @@ class AccessTokenProvider(
 ) : JwtTokenProvider {
     private val key: SecretKey = Keys.hmacShaKeyFor(accessSecret.toByteArray(StandardCharsets.UTF_8))
 
-    override fun generateToken(memberId: Long): String =
+    override fun generateToken(memberId: Long): String = generateToken(memberId, "access")
+
+    fun generateAdminToken(adminId: Long): String = generateToken(adminId, ADMIN_TOKEN_TYPE)
+
+    private fun generateToken(
+        subjectId: Long,
+        tokenType: String,
+    ): String =
         Jwts
             .builder()
             .header()
             .type("JWT")
             .and()
             .issuer("picklab")
-            .subject(memberId.toString())
-            .claim("tokenType", "access")
+            .subject(subjectId.toString())
+            .claim("tokenType", tokenType)
             .issuedAt(Date())
             .expiration(Date(System.currentTimeMillis() + accessExpiration))
             .signWith(key)
@@ -70,4 +77,8 @@ class AccessTokenProvider(
             .build()
             .parseSignedClaims(token)
             .payload["tokenType"] as String
+
+    companion object {
+        const val ADMIN_TOKEN_TYPE = "admin_access"
+    }
 }

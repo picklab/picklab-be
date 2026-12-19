@@ -14,7 +14,7 @@ class ReviewStatisticsUseCase(
     private val memberService: MemberService,
 ) {
     fun getJobRelevanceStatistics(activityId: Long): JobRelevanceStatisticsView {
-        val activity = activityService.mustFindById(activityId)
+        val activity = activityService.mustFindVisibleById(activityId)
         return reviewStatisticsQueryService.getJobRelevanceStatistics(activity.id)
     }
 
@@ -22,7 +22,7 @@ class ReviewStatisticsUseCase(
         memberId: Long?,
         activityId: Long,
     ): List<SatisfactionStatisticsView> {
-        val activity = activityService.mustFindById(activityId)
+        val activity = activityService.mustFindVisibleById(activityId)
         val jobCategoryIds =
             memberId?.let {
                 memberService.findMyInterestedJobCategoryIds(memberService.findActiveMember(it))

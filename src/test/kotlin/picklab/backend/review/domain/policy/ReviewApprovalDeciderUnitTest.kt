@@ -7,6 +7,14 @@ import kotlin.test.assertEquals
 
 class ReviewApprovalDeciderUnitTest {
     @Test
+    fun `본문 사유로 반려된 리뷰는 같은 증빙으로 본문을 수정하면 다시 검토한다`() {
+        val evidence = "review/1/10/abcd1234_20261002_120000.jpg"
+        val result = ReviewApprovalDecider.decideOnUpdate(evidence, evidence, ReviewApprovalStatus.REJECTED, true)
+
+        assertEquals(ReviewApprovalStatus.PENDING, result)
+    }
+
+    @Test
     @DisplayName("인증 자료 키가 없으면 승인 상태는 미승인(REJECTED)이어야 한다")
     fun objectKeyIsNullOrBlankReturnsRejected() {
         // given

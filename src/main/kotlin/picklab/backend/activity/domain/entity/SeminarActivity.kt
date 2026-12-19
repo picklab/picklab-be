@@ -13,6 +13,7 @@ import picklab.backend.activity.domain.enums.RecruitmentEndType
 import picklab.backend.activity.domain.enums.RecruitmentStatus
 import picklab.backend.activitygroup.domain.entity.ActivityGroup
 import java.time.LocalDate
+import java.time.LocalDateTime
 
 @Entity
 @DiscriminatorValue("SEMINAR")
@@ -38,7 +39,7 @@ class SeminarActivity(
     activityThumbnailUrl: String?,
     description: String?,
     benefit: String,
-    activityGroup: ActivityGroup,
+    activityGroup: ActivityGroup?,
 ) : Activity(
         title = title,
         organizer = organizer,
@@ -58,4 +59,13 @@ class SeminarActivity(
         description = description,
         benefit = benefit,
         activityGroup = activityGroup,
-    )
+    ) {
+    @Column
+    var seminarStartsAt: LocalDateTime? = null
+
+    @Column
+    var seminarEndsAt: LocalDateTime? = null
+
+    @Column
+    var seminarVenue: String? = null
+}

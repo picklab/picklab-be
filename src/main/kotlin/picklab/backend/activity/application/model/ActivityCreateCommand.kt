@@ -14,7 +14,7 @@ import java.time.LocalDate
 
 sealed class ActivityCreateCommand(
     open val activityType: ActivityType,
-    open val activityGroupId: Long,
+    open val activityGroupId: Long?,
     open val title: String,
     open val organizer: String?,
     open val organizerType: OrganizerType,
@@ -36,7 +36,7 @@ sealed class ActivityCreateCommand(
 )
 
 data class ExternalActivityCreateCommand(
-    override val activityGroupId: Long,
+    override val activityGroupId: Long?,
     override val title: String,
     override val organizer: String? = null,
     override val organizerType: OrganizerType,
@@ -81,7 +81,7 @@ data class ExternalActivityCreateCommand(
     )
 
 data class SeminarActivityCreateCommand(
-    override val activityGroupId: Long,
+    override val activityGroupId: Long?,
     override val title: String,
     override val organizer: String? = null,
     override val organizerType: OrganizerType,
@@ -125,7 +125,7 @@ data class SeminarActivityCreateCommand(
     )
 
 data class EducationActivityCreateCommand(
-    override val activityGroupId: Long,
+    override val activityGroupId: Long?,
     override val title: String,
     override val organizer: String? = null,
     override val organizerType: OrganizerType,
@@ -144,7 +144,7 @@ data class EducationActivityCreateCommand(
     override val benefit: String,
     override val jobCategories: List<ActivityJobCategoryCommand>,
     override val uploadFiles: List<ActivityUploadFileCommand>,
-    val location: LocationType,
+    val location: LocationType?,
     val cost: Long,
     val costType: EducationCostType,
     val educationFormat: EducationFormatType,
@@ -172,7 +172,7 @@ data class EducationActivityCreateCommand(
     )
 
 data class CompetitionActivityCreateCommand(
-    override val activityGroupId: Long,
+    override val activityGroupId: Long?,
     override val title: String,
     override val organizer: String? = null,
     override val organizerType: OrganizerType,

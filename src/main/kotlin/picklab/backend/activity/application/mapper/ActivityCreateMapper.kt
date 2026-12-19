@@ -15,7 +15,7 @@ import picklab.backend.activity.domain.entity.SeminarActivity
 import picklab.backend.activitygroup.domain.entity.ActivityGroup
 import picklab.backend.job.domain.entity.JobCategory
 
-fun ActivityCreateCommand.toEntity(activityGroup: ActivityGroup): Activity =
+fun ActivityCreateCommand.toEntity(activityGroup: ActivityGroup?): Activity =
     when (this) {
         is ExternalActivityCreateCommand ->
             ExternalActivity(

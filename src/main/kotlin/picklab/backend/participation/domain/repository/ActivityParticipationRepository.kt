@@ -43,7 +43,7 @@ interface ActivityParticipationRepository : JpaRepository<ActivityParticipation,
         sort: Sort,
     ): List<ActivityParticipation>
 
-    fun findAllByMemberIdAndProgressStatusAndActivityActivityType(
+    fun findAllByMemberIdAndProgressStatusAndRecordedActivityActivityType(
         memberId: Long,
         progressStatus: ProgressStatus,
         activityType: String,

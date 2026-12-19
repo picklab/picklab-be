@@ -12,6 +12,7 @@ import org.hibernate.annotations.Comment
 import org.hibernate.annotations.SQLDelete
 import org.hibernate.annotations.SQLRestriction
 import picklab.backend.activity.domain.entity.Activity
+import picklab.backend.activity.domain.entity.RecordedActivity
 import picklab.backend.common.model.SoftDeleteEntity
 import picklab.backend.member.domain.entity.Member
 import picklab.backend.participation.domain.enums.ApplicationStatus
@@ -37,6 +38,11 @@ class ActivityParticipation(
     @JoinColumn(name = "activity_id", nullable = false)
     val activity: Activity,
 ) : SoftDeleteEntity() {
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "activity_id", insertable = false, updatable = false, nullable = false)
+    lateinit var recordedActivity: RecordedActivity
+        protected set
+
     fun updateApplicationStatus(applicationStatus: ApplicationStatus) {
         this.applicationStatus = applicationStatus
         if (applicationStatus != ApplicationStatus.ACCEPTED) {

@@ -63,7 +63,7 @@ sealed class ActivityCreateRequest(
     @field:Schema(description = "활동 타입", example = "EXTRACURRICULAR")
     open val activityType: ActivityType,
     @field:Schema(description = "활동 그룹 ID")
-    open val activityGroupId: Long,
+    open val activityGroupId: Long?,
     @field:NotBlank
     @field:Size(max = 50)
     @field:Schema(description = "활동명")
@@ -124,7 +124,7 @@ data class ExternalActivityCreateRequest(
     override val activityType: ActivityType = ActivityType.EXTRACURRICULAR,
     @field:Min(1)
     @field:Schema(description = "활동 그룹 ID")
-    override val activityGroupId: Long,
+    override val activityGroupId: Long? = null,
     @field:NotBlank
     @field:Size(max = 50)
     @field:Schema(description = "활동명")
@@ -224,7 +224,7 @@ data class SeminarActivityCreateRequest(
     override val activityType: ActivityType = ActivityType.SEMINAR,
     @field:Min(1)
     @field:Schema(description = "활동 그룹 ID")
-    override val activityGroupId: Long,
+    override val activityGroupId: Long? = null,
     @field:NotBlank
     @field:Size(max = 50)
     @field:Schema(description = "활동명")
@@ -321,7 +321,7 @@ data class EducationActivityCreateRequest(
     override val activityType: ActivityType = ActivityType.EDUCATION,
     @field:Min(1)
     @field:Schema(description = "활동 그룹 ID")
-    override val activityGroupId: Long,
+    override val activityGroupId: Long? = null,
     @field:NotBlank
     @field:Size(max = 50)
     @field:Schema(description = "활동명")
@@ -428,7 +428,7 @@ data class CompetitionActivityCreateRequest(
     override val activityType: ActivityType = ActivityType.COMPETITION,
     @field:Min(1)
     @field:Schema(description = "활동 그룹 ID")
-    override val activityGroupId: Long,
+    override val activityGroupId: Long? = null,
     @field:NotBlank
     @field:Size(max = 50)
     @field:Schema(description = "활동명")

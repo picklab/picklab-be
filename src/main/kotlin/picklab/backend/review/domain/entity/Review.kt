@@ -8,18 +8,21 @@ import jakarta.persistence.FetchType
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
+import jakarta.persistence.Version
 import org.hibernate.annotations.Comment
 import org.hibernate.annotations.SQLDelete
 import org.hibernate.annotations.SQLRestriction
 import picklab.backend.activity.domain.entity.Activity
+import picklab.backend.activity.domain.entity.RecordedActivity
 import picklab.backend.common.model.SoftDeleteEntity
 import picklab.backend.job.domain.entity.JobCategory
 import picklab.backend.member.domain.entity.Member
 import picklab.backend.review.domain.enums.ReviewApprovalStatus
+import picklab.backend.review.domain.enums.ReviewRejectionReason
 
 @Entity
 @Table(name = "review")
-@SQLDelete(sql = "UPDATE review SET deleted_at = NOW() WHERE id = ?")
+@SQLDelete(sql = "UPDATE review SET deleted_at = NOW() WHERE id = ? AND revision = ?")
 @SQLRestriction("deleted_at IS NULL")
 class Review(
     @Column(name = "overall_score", nullable = false)
@@ -66,6 +69,37 @@ class Review(
     @JoinColumn(name = "job_category_id", nullable = false)
     var jobCategory: JobCategory,
 ) : SoftDeleteEntity() {
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "activity_id", insertable = false, updatable = false)
+    var recordedActivity: RecordedActivity? = null
+        protected set
+
+    fun referencedActivityId(): Long = recordedActivity?.id ?: activity.id
+
+    @Version
+    @Column(nullable = false)
+    var revision: Long = 0
+        protected set
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 50)
+    var rejectionReason: ReviewRejectionReason? = null
+        protected set
+
+    @Column(length = 1000)
+    var rejectionDetail: String? = null
+        protected set
+
+    fun recordDecision(
+        status: ReviewApprovalStatus,
+        reason: ReviewRejectionReason?,
+        detail: String?,
+    ) {
+        reviewApprovalStatus = status
+        rejectionReason = reason
+        rejectionDetail = detail
+    }
+
     fun update(
         overallScore: Int,
         infoScore: Int,
@@ -90,7 +124,11 @@ class Review(
         this.tips = tips
         this.jobRelevanceScore = jobRelevanceScore
         this.objectKey = objectKey
-        this.reviewApprovalStatus = approvalStatus
+        if (approvalStatus != ReviewApprovalStatus.REJECTED || objectKey == null) {
+            recordDecision(approvalStatus, null, null)
+        } else {
+            this.reviewApprovalStatus = approvalStatus
+        }
         this.jobCategory = jobCategory
     }
 }
