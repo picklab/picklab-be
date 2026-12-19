@@ -70,7 +70,7 @@ class UpdateReviewUnitTest {
                 every { member.id } returns 1L
             }
         every { memberService.findActiveMember(loggedInMemberId) } returns mockMember
-        every { reviewService.mustFindById(reviewId) } returns mockReview
+        every { reviewService.mustFindForUpdate(reviewId) } returns mockReview
         val command =
             ReviewUpdateCommand(
                 id = reviewId,
@@ -98,7 +98,7 @@ class UpdateReviewUnitTest {
         // then
         assert(exception.errorCode == ErrorCode.CANNOT_UPDATE_REVIEW)
         verify(exactly = 1) { memberService.findActiveMember(loggedInMemberId) }
-        verify(exactly = 1) { reviewService.mustFindById(reviewId) }
+        verify(exactly = 1) { reviewService.mustFindForUpdate(reviewId) }
     }
 
     @Test

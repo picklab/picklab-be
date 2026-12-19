@@ -292,7 +292,7 @@ class ReviewHelpfulIntegrationTest : IntegrationTest() {
         member.withdraw()
         memberRepository.save(member)
         review.reviewApprovalStatus = ReviewApprovalStatus.PENDING
-        reviewRepository.save(review)
+        review = reviewRepository.save(review)
         mockMvc.get("/v1/activities/${activity.id}/reviews").andExpect {
             status { isOk() }
             jsonPath("$.data.total_elements") { value(0) }

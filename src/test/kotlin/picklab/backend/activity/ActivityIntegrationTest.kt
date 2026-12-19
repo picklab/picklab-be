@@ -91,7 +91,7 @@ class ActivityIntegrationTest : IntegrationTest() {
     @DisplayName("활동 생성 통합 테스트")
     inner class CreateActivityTest {
         @Test
-        @WithMockUser
+        @org.springframework.security.test.context.support.WithMockUser(roles = ["ADMIN"])
         @DisplayName("[성공] snake_case activity_type 으로 대외활동을 생성한다.")
         fun `snake_case activity_type 으로 대외활동을 생성한다`() {
             val requestBody =

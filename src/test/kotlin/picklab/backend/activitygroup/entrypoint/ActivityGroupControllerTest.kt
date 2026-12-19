@@ -33,6 +33,7 @@ class ActivityGroupControllerTest : IntegrationTest() {
     @DisplayName("활동 그룹 생성")
     inner class CreateActivityGroup {
         @Test
+        @org.springframework.security.test.context.support.WithMockUser(roles = ["ADMIN"])
         @DisplayName("[성공] 활동 그룹을 생성한다.")
         fun success() {
             val request =

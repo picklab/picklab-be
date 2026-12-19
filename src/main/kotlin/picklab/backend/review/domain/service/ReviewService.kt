@@ -11,6 +11,8 @@ import picklab.backend.review.domain.repository.ReviewRepository
 class ReviewService(
     private val reviewRepository: ReviewRepository,
 ) {
+    fun mustFindForUpdate(id: Long): Review = reviewRepository.findForUpdate(id) ?: throw BusinessException(ErrorCode.REVIEW_NOT_FOUND)
+
     @Transactional
     fun save(entity: Review): Review = reviewRepository.save(entity)
 

@@ -22,6 +22,7 @@ import picklab.backend.review.application.query.model.MyReviewDetailView
 import picklab.backend.review.application.query.model.MyReviewListView
 import picklab.backend.review.application.service.ReviewEvidenceService
 import picklab.backend.review.application.service.ReviewOverviewQueryService
+import picklab.backend.review.domain.enums.ReviewRejectionReason
 import picklab.backend.review.domain.policy.ReviewApprovalDecider
 import picklab.backend.review.domain.service.ReviewHelpfulService
 import picklab.backend.review.domain.service.ReviewService
@@ -136,7 +137,7 @@ class ReviewUseCase(
     @Transactional
     fun updateReview(command: ReviewUpdateCommand) {
         val member = memberService.findActiveMember(command.memberId)
-        val review = reviewService.mustFindById(command.id)
+        val review = reviewService.mustFindForUpdate(command.id)
         if (member.id != review.member.id) {
             throw BusinessException(ErrorCode.CANNOT_UPDATE_REVIEW)
         }
@@ -153,11 +154,20 @@ class ReviewUseCase(
                 member.id,
                 review.activity.id,
             )
+        val resubmitsContent =
+            review.rejectionReason == ReviewRejectionReason.INAPPROPRIATE_CONTENT &&
+                (
+                    review.summary != command.summary ||
+                        review.strength != command.strength ||
+                        review.weakness != command.weakness ||
+                        review.tips != command.tips
+                )
         val updatedApprovalStatus =
             ReviewApprovalDecider.decideOnUpdate(
                 review.objectKey,
                 objectKey,
                 review.reviewApprovalStatus,
+                resubmitsContent,
             )
 
         review.update(
