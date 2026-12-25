@@ -14,6 +14,9 @@ class JobService(
     fun groupByJobGroup(): Map<JobGroup, List<JobDetail>> = JobDetail.entries.groupBy { it.group }
 
     @Transactional(readOnly = true)
+    fun getRegisteredJobGroups(): Set<JobGroup> = jobCategoryRepository.findAllByJobDetailIsNull().map { it.jobGroup }.toSet()
+
+    @Transactional(readOnly = true)
     fun findJobCategoriesByGroupAndDetail(jobCategoryList: List<Pair<JobGroup, JobDetail>>): List<JobCategory> =
         jobCategoryRepository
             .findByJobGroupInAndJobDetailIn(

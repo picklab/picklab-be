@@ -45,6 +45,8 @@ enum class ErrorCode(
      */
     NOT_FOUND_ACTIVITY(HttpStatus.BAD_REQUEST, "활동 정보를 찾을 수 없습니다."),
     ADMIN_ACTIVITY_NOT_FOUND(HttpStatus.NOT_FOUND, "공고를 찾을 수 없습니다."),
+    INVALID_ACTIVITY_EXCEL_TEMPLATE(HttpStatus.BAD_REQUEST, "지정된 양식의 파일만 업로드할 수 있습니다."),
+    ACTIVITY_EXCEL_ROW_LIMIT_EXCEEDED(HttpStatus.BAD_REQUEST, "엑셀 파일은 최대 300건까지 등록할 수 있습니다."),
     NOT_FOUND_ACTIVITY_GROUP(HttpStatus.NOT_FOUND, "활동 그룹 정보를 찾을 수 없습니다."),
 
     /**

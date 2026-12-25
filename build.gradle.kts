@@ -54,6 +54,7 @@ dependencies {
     testImplementation("io.mockk:mockk:1.13.8")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     implementation("org.springframework.boot:spring-boot-starter-mail")
+    implementation("org.apache.poi:poi-ooxml:6.0.1")
     testImplementation("org.testcontainers:localstack:$localStackContainerVersion")
     testImplementation("org.testcontainers:testcontainers:2.0.2")
 

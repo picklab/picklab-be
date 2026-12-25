@@ -94,6 +94,18 @@ class AdminAuthenticationIntegrationTest : IntegrationTest() {
                 .response
         val paths = mapper.readTree(response.contentAsByteArray).path("paths")
         assertThat(paths.properties().map { it.key }).isNotEmpty().allMatch { it.startsWith("/v1/admin/") }
+        val excelOperations =
+            mapOf(
+                "template" to "get",
+                "validate" to "post",
+                "validate-row" to "post",
+                "errors" to "post",
+                "register" to "post",
+            )
+        excelOperations.forEach { (route, method) ->
+            val operation = paths.path("/v1/admin/activities/excel/$route").path(method)
+            assertThat(operation.path("responses").has("200")).describedAs(route).isTrue()
+        }
         val operations = paths.flatMap { it.toList() }
         assertThat(operations.map { it.path("tags").map { tag -> tag.asText() }.single() }).containsOnly("인증", "공고", "리뷰")
         assertThat(operations.map { it.path("summary").asText() }).allMatch { it.isNotBlank() }
