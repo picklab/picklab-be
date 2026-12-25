@@ -6,6 +6,8 @@ import picklab.backend.job.domain.enums.JobDetail
 import picklab.backend.job.domain.enums.JobGroup
 
 interface JobCategoryRepository : JpaRepository<JobCategory, Long> {
+    fun findAllByJobDetailIsNull(): List<JobCategory>
+
     fun findByJobGroupAndJobDetail(
         jobGroup: JobGroup,
         jobDetail: JobDetail?,

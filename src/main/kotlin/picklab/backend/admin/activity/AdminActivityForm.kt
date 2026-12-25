@@ -245,11 +245,11 @@ data class AdminActivityForm(
         }
     }
 
-    private fun isWebUrl(value: String?): Boolean {
-        if (value == null) return false
-        val uri = runCatching { URI(value) }.getOrNull() ?: return false
-        return uri.host != null && uri.userInfo == null && uri.scheme?.lowercase() in setOf("http", "https")
-    }
-
     private fun <T : Any> T?.required(): T = this ?: throw BusinessException(ErrorCode.INVALID_INPUT_VALUE)
+}
+
+internal fun isWebUrl(value: String?): Boolean {
+    if (value == null) return false
+    val uri = runCatching { URI(value) }.getOrNull() ?: return false
+    return uri.host != null && uri.userInfo == null && uri.scheme?.lowercase() in setOf("http", "https")
 }

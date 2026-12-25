@@ -35,6 +35,8 @@ enum class SuccessCode(
     ADMIN_LOGIN(HttpStatus.OK, "관리자 로그인에 성공했습니다."),
     ADMIN_ACTIVITY_UPDATED(HttpStatus.OK, "공고를 수정했습니다."),
     ADMIN_ACTIVITY_DELETED(HttpStatus.OK, "공고를 삭제했습니다."),
+    ADMIN_ACTIVITY_EXCEL_VALIDATED(HttpStatus.OK, "공고 엑셀 입력값을 검증했습니다."),
+    ADMIN_ACTIVITY_EXCEL_REGISTERED(HttpStatus.OK, "공고를 일괄 등록했습니다."),
     CREATE_ACTIVITY_GROUP(HttpStatus.OK, "활동 그룹 생성에 성공했습니다."),
     GET_ACTIVITY_GROUPS(HttpStatus.OK, "활동 그룹 목록 조회에 성공했습니다."),
     ACTIVITY_BOOKMARK_CREATED(HttpStatus.CREATED, "북마크가 추가되었습니다."),
