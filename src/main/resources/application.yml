@@ -131,6 +131,9 @@ spring:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
 
+server:
+  forward-headers-strategy: native
+
 ---
 spring:
   config:
